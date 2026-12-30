@@ -1,11 +1,6 @@
 # File: HotelBumiKencana.py (versi gabungan dengan validasi tanggal check-in)
 # Penulis: Kevin Wijaya (2572047), Marvel Chrsitopher Glory (2572003)
 # Tujuan Program: Sistem Reservasi Hotel Bumi Kencana (Sesuai Materi DP)
-# Revisi: - Menambahkan validasi tanggal check-in (tahun, bulan, tanggal,
-#           termasuk pengecekan tahun kabisat)
-#         - Input angka anti-crash (tidak error kalau diketik huruf)
-#         - Perbaikan kecil perhitungan tanggal check-out memakai fungsi jumlahHari
-
 # Kamus Data Global
 # jumKamar: banyaknya kamar hotel (int)
 # noKamar, tipeKamar, statusKamar: array data kamar (array of string)
@@ -76,68 +71,56 @@ def lihatKamar():
         print(f'{noKamar[i]}  | {tipeKamar[i]}  | {hrgKamar[i]} | {statusKamar[i]}')
 
 
-# ============================================================
-# BAGIAN TAMBAHAN: VALIDASI TANGGAL CHECK-IN
-# ============================================================
-
-# Batas tahun yang dianggap masuk akal (boleh diubah)
 TAHUN_MIN = 1900
 TAHUN_MAX = 2100
 
-
 def tahunKabisat(thn):
-    # True kalau tahun kabisat (Februari berisi 29 hari).
-    # Aturan: habis dibagi 4 TAPI tidak habis dibagi 100,
-    #         ATAU habis dibagi 400 (misal 2000, 2400).
     return (thn % 4 == 0 and thn % 100 != 0) or (thn % 400 == 0)
 
-
 def jumlahHari(bln, thn):
-    # Mengembalikan jumlah hari pada bulan dan tahun tertentu.
     if bln == 2:
-        return 29 if tahunKabisat(thn) else 28
-    if bln in (4, 6, 9, 11):   # April, Juni, September, November = 30 hari
+        if tahunKabisat(thn):
+            return 29
+        else:
+            return 28
+    if bln in (4, 6, 9, 11):   
         return 30
-    return 31                  # bulan lain (Jan, Mar, Mei, dst) = 31 hari
-
+    return 31                  
 
 def mintaAngka(pesan):
-    # Pengganti int(input): mengulang otomatis kalau yang diketik
-    # huruf/simbol, supaya program tidak crash (tidak ValueError).
-    while True:
-        try:
-            return int(input(pesan))
-        except ValueError:
-            print('Input harus berupa angka, bukan huruf/simbol. Coba lagi.')
-
+    angka = input(pesan)
+    while angka.isdigit() == False:
+        print('Input harus berupa angka, bukan huruf/simbol. Coba lagi.')
+        angka = input(pesan)
+    return int(angka)
 
 def mintaTanggalCheckin():
-    # Meminta tanggal check-in (tahun -> bulan -> tanggal) dan mengulang
-    # terus sampai valid. Mengembalikan nilai (tgl, bln, thn).
-    # Urutan dibalik karena batas tanggal tergantung bulan dan tahun.
     print('--- Input Tanggal Check-in ---')
 
-    # 1. Validasi tahun
-    while True:
+    thnValid = False
+    while thnValid == False:
         thn = mintaAngka(f'Tahun Check-in ({TAHUN_MIN}-{TAHUN_MAX}, cth 2026): ')
         if TAHUN_MIN <= thn <= TAHUN_MAX:
-            break
-        print(f'  -> Tahun harus antara {TAHUN_MIN} sampai {TAHUN_MAX}!')
+            thnValid = True
+        else:
+            print(f'  -> Tahun harus antara {TAHUN_MIN} sampai {TAHUN_MAX}!')
 
-    # 2. Validasi bulan (1 sampai 12)
-    while True:
+    blnValid = False
+    while blnValid == False:
         bln = mintaAngka('Bulan Check-in (1-12): ')
         if 1 <= bln <= 12:
-            break
-        print('  -> Bulan harus antara 1 sampai 12!')
+            blnValid = True
+        else:
+            print('  -> Bulan harus antara 1 sampai 12!')
 
-    # 3. Validasi tanggal (disesuaikan dengan jumlah hari bulan itu)
     maksHari = jumlahHari(bln, thn)
-    while True:
+    tglValid = False
+    while tglValid == False:
         tgl = mintaAngka(f'Tanggal Check-in (1-{maksHari}): ')
         if 1 <= tgl <= maksHari:
-            break
-        print(f'  -> Bulan {bln} tahun {thn} hanya ada {maksHari} hari!')
+            tglValid = True
+        else:
+            print(f'  -> Bulan {bln} tahun {thn} hanya ada {maksHari} hari!')
 
     print(f'  -> Tanggal check-in valid: {tgl}-{bln}-{thn}')
     return tgl, bln, thn
@@ -163,8 +146,6 @@ def pesanKamar():
 
     nama = str(input('Nama Lengkap: '))
     hp = str(input('Nomor HP: '))
-
-    # --- Tanggal check-in divalidasi dulu sebelum lanjut ---
     tgl_in, bln_in, thn_in = mintaTanggalCheckin()
 
     malam = mintaAngka('Lama menginap (malam): ')
@@ -172,9 +153,6 @@ def pesanKamar():
         print('Lama menginap minimal 1 malam!')
         malam = mintaAngka('Lama menginap (malam): ')
 
-    # --- Perhitungan tanggal check-out ---
-    # Memakai jumlahHari() supaya jumlah hari Februari ikut benar (kabisat),
-    # dan boleh pindah bulan beberapa kali selama menginap.
     tgl_out = tgl_in + malam
     bln_out = bln_in
     thn_out = thn_in
